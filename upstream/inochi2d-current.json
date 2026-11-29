@@ -1,7 +1,7 @@
 {
-  "repository": "https://github.com/Inochi2D/inochi2d.git",
-  "branch": "main",
-  "commit": "ba2b1413c68d9f7bf575fef790ba0c35715558db",
+  "repository": "https://github.com/MohamedXIV/inochi2d.git",
+  "branch": "fix/inp2-and-bindings",
+  "commit": "b826ba3591e91e4ad8885c3138bd0d61e346c4e5",
   "declaredVersion": "v0.9.0",
-  "purpose": "Isolated current-format compatibility lane only; production authoring remains pinned to upstream/inochi2d.json."
+  "purpose": "Isolated current-format compatibility lane backed by the MohamedXIV/inochi2d fork; production authoring remains pinned to upstream/inochi2d.json."
 }

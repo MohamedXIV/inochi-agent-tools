@@ -30,7 +30,7 @@ if (!versionSource.split(/\r?\n/).includes(`enum IN_VERSION = "${manifest.declar
 if (patchManifest.upstreamCommit !== manifest.commit) {
   fail(`current patch manifest targets ${patchManifest.upstreamCommit ?? '<missing>'}, expected ${manifest.commit}`);
 }
-if (!Array.isArray(patchManifest.patches) || patchManifest.patches.length === 0) fail('current patch manifest is empty');
+if (!Array.isArray(patchManifest.patches)) fail('current patch manifest patches must be an array');
 for (const [index, patch] of patchManifest.patches.entries()) {
   for (const field of ['id', 'target', 'reason', 'removalCondition']) {
     if (typeof patch[field] !== 'string' || !patch[field].trim()) fail(`patch ${index} requires non-empty ${field}`);
@@ -38,11 +38,12 @@ for (const [index, patch] of patchManifest.patches.entries()) {
 }
 const changed = new Set(capture('git', ['-C', sourceDir, 'diff', '--name-only']).split(/\r?\n/).filter(Boolean));
 const expectedTargets = new Set(patchManifest.patches.flatMap((patch) => [patch.target, ...(patch.additionalTargets ?? [])]));
-if (pristine) {
-  if (changed.size !== 0) fail(`pristine current upstream has unexpected changes: ${[...changed].join(', ')}`);
+if (pristine || patchManifest.patches.length === 0) {
+  if (changed.size !== 0) fail(`current upstream has unexpected local changes: ${[...changed].join(', ')}`);
 } else {
   for (const target of expectedTargets) if (!changed.has(target)) fail(`declared patch target is unchanged: ${target}`);
   for (const target of changed) if (!expectedTargets.has(target)) fail(`undeclared current upstream mutation: ${target}`);
   capture('git', ['-C', sourceDir, 'diff', '--check']);
 }
-console.log(`verified isolated Inochi2D ${manifest.declaredVersion} @ ${manifest.commit} (${pristine ? 'pristine' : 'patched'})`);
+const mode = pristine ? 'pristine' : (patchManifest.patches.length === 0 ? 'fork-clean' : 'patched');
+console.log(`verified isolated Inochi2D ${manifest.declaredVersion} @ ${manifest.commit} (${mode})`);

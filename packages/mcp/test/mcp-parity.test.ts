@@ -45,26 +45,26 @@ describeProtocol('stdio MCP parity', () => {
       await client.connect(transport);
       const listed = await client.listTools();
       expect(listed.tools.map((tool) => tool.name).sort()).toEqual([
-        'parameter.evaluate',
-        'preview.render',
-        'puppet.create',
-        'puppet.edit',
-        'puppet.inspect',
-        'puppet.open',
-        'puppet.save',
-        'puppet.validate',
-        'rig.project.build',
-        'rig.project.normalize',
+        'parameter_evaluate',
+        'preview_render',
+        'puppet_create',
+        'puppet_edit',
+        'puppet_inspect',
+        'puppet_open',
+        'puppet_save',
+        'puppet_validate',
+        'rig_project_build',
+        'rig_project_normalize',
       ]);
 
       const created = structuredResult(await client.callTool({
-        name: 'puppet.create',
+        name: 'puppet_create',
         arguments: { outputPath: puppetPath, name: 'Protocol Parity' },
       })) as { ok: boolean };
       expect(created.ok).toBe(true);
 
       const mcpInspection = structuredResult(await client.callTool({
-        name: 'puppet.inspect',
+        name: 'puppet_inspect',
         arguments: { inputPath: puppetPath },
       })) as { ok: boolean; result?: unknown };
       expect(mcpInspection.ok).toBe(true);

@@ -19,7 +19,7 @@ jobs:
       - run: npm run upstream:verify
 
   native:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ldc-1.40.0
-      - run: sudo apt-get update && sudo apt-get install -y xvfb xdotool x11-utils libsdl2-dev libfreetype6-dev
+      - run: sudo apt-get update && sudo apt-get install -y libxml2 xvfb xdotool x11-utils libsdl2-dev libfreetype6-dev
       - run: npm ci
       - name: Materialize pinned upstream
         run: npm run upstream:materialize

@@ -7,7 +7,8 @@ function capture(command, args) {
     process.exit(1);
   }
   if (result.status !== 0) {
-    console.error(`native toolchain verification failed: ${command} exited ${result.status}`);
+    const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim();
+    console.error(`native toolchain verification failed: ${command} exited ${result.status}${detail ? `: ${detail}` : ''}`);
     process.exit(result.status ?? 1);
   }
   return `${result.stdout}${result.stderr}`;

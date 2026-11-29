@@ -35,7 +35,7 @@ try {
   const client = new Client({ name: 'iat-packaged-smoke', version: '0.1.0' });
   try {
     await client.connect(transport);
-    const result = await client.callTool({ name: 'puppet.validate', arguments: { inputPath: mcpArtifact } });
+    const result = await client.callTool({ name: 'puppet_validate', arguments: { inputPath: mcpArtifact } });
     const structured = 'structuredContent' in result && result.structuredContent
       ? result.structuredContent
       : JSON.parse(result.content.find((item) => item.type === 'text')?.text ?? '{}');

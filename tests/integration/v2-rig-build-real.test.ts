@@ -147,7 +147,7 @@ describe.skipIf(!enabled)('v2 one-command rig build acceptance', () => {
     await assertArtifacts(cli);
 
     const registry = createMcpToolRegistry(sdkClient);
-    const buildTool = registry.find((candidate) => candidate.name === 'rig.project.build');
+    const buildTool = registry.find((candidate) => candidate.name === 'rig_project_build');
     expect(buildTool).toBeDefined();
     const mcpEnvelope = await buildTool!.call({
       manifest: project,

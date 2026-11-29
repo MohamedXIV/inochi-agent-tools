@@ -125,12 +125,12 @@ describeRig('v1.2 rig adapter parity', () => {
     try {
       await mcp.connect(transport);
       const created = structuredResult(await mcp.callTool({
-        name: 'puppet.create',
+        name: 'puppet_create',
         arguments: { outputPath: mcpSource, name: 'v1.2 MCP Rig' },
       }));
       expect(created.ok).toBe(true);
       const edited = structuredResult(await mcp.callTool({
-        name: 'puppet.edit',
+        name: 'puppet_edit',
         arguments: { inputPath: mcpSource, outputPath: mcpOutput, operations },
       }));
       expect(edited.ok, JSON.stringify(edited.error)).toBe(true);
@@ -184,7 +184,7 @@ describeRig('v1.2 rig adapter parity', () => {
     try {
       await mcp.connect(transport);
       const result = structuredResult(await mcp.callTool({
-        name: 'puppet.edit',
+        name: 'puppet_edit',
         arguments: {
           inputPath: source,
           outputPath: path.join(directory, 'mcp-bone.inp'),

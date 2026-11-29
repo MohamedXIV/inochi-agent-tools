@@ -3,16 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMcpToolRegistry } from '../src/tools.js';
 
 const EXPECTED_TOOLS = [
-  'parameter.evaluate',
-  'preview.render',
-  'puppet.create',
-  'puppet.edit',
-  'puppet.inspect',
-  'puppet.open',
-  'puppet.save',
-  'puppet.validate',
-  'rig.project.build',
-  'rig.project.normalize',
+  'parameter_evaluate',
+  'preview_render',
+  'puppet_create',
+  'puppet_edit',
+  'puppet_inspect',
+  'puppet_open',
+  'puppet_save',
+  'puppet_validate',
+  'rig_project_build',
+  'rig_project_normalize',
 ];
 
 function fakeClient() {
@@ -51,7 +51,7 @@ describe('MCP semantic tool contract', () => {
   it('rejects malformed arguments before semantic dispatch', async () => {
     const client = fakeClient();
     const registry = createMcpToolRegistry(client);
-    const inspect = registry.find((tool) => tool.name === 'puppet.inspect');
+    const inspect = registry.find((tool) => tool.name === 'puppet_inspect');
     expect(inspect).toBeDefined();
 
     const result = await inspect!.call({});
@@ -64,7 +64,7 @@ describe('MCP semantic tool contract', () => {
 
   it('wraps semantic success in a stable structured payload', async () => {
     const registry = createMcpToolRegistry(fakeClient());
-    const inspect = registry.find((tool) => tool.name === 'puppet.inspect')!;
+    const inspect = registry.find((tool) => tool.name === 'puppet_inspect')!;
     const result = await inspect.call({ inputPath: 'fixture.inp' });
 
     expect(result).toMatchObject({
@@ -80,7 +80,7 @@ describe('MCP semantic tool contract', () => {
       details: { stage: 'mesh' },
     }));
     const registry = createMcpToolRegistry(client);
-    const build = registry.find((tool) => tool.name === 'rig.project.build')!;
+    const build = registry.find((tool) => tool.name === 'rig_project_build')!;
     const manifest = { schemaVersion: 'inochi-agent-tools/rig-project/v1', name: 'MCP Build', layers: [{ id: 'body', source: 'body.png', role: 'body' }] };
 
     const result = await build.call({ manifest, projectDir: 'project', outputDir: 'output' });
@@ -98,7 +98,7 @@ describe('MCP semantic tool contract', () => {
   it('dispatches rig-project build through the semantic SDK contract', async () => {
     const client = fakeClient();
     const registry = createMcpToolRegistry(client);
-    const build = registry.find((tool) => tool.name === 'rig.project.build')!;
+    const build = registry.find((tool) => tool.name === 'rig_project_build')!;
     const manifest = { schemaVersion: 'inochi-agent-tools/rig-project/v1', name: 'MCP Build', layers: [{ id: 'body', source: 'body.png', role: 'body' }] };
 
     const profiles = { headX: { parameterName: 'Head X' } };
@@ -112,7 +112,7 @@ describe('MCP semantic tool contract', () => {
   it('dispatches rig-project normalization through the semantic SDK contract', async () => {
     const client = fakeClient();
     const registry = createMcpToolRegistry(client);
-    const normalize = registry.find((tool) => tool.name === 'rig.project.normalize')!;
+    const normalize = registry.find((tool) => tool.name === 'rig_project_normalize')!;
     const manifest = { schemaVersion: 'inochi-agent-tools/rig-project/v1', name: 'MCP Rig', layers: [{ id: 'body', source: 'body.png', role: 'body' }] };
 
     const result = await normalize.call({ manifest });
@@ -124,7 +124,7 @@ describe('MCP semantic tool contract', () => {
   it('dispatches preview rendering through the semantic SDK contract', async () => {
     const client = fakeClient();
     const registry = createMcpToolRegistry(client);
-    const preview = registry.find((tool) => tool.name === 'preview.render')!;
+    const preview = registry.find((tool) => tool.name === 'preview_render')!;
     const result = await preview.call({
       inputPath: 'fixture.inp',
       outputPath: 'preview.png',

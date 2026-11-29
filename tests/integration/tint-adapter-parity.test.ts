@@ -129,11 +129,11 @@ describeTint('semantic tint adapter parity', () => {
     try {
       await mcp.connect(transport);
       expect(structuredResult(await mcp.callTool({
-        name: 'puppet.create',
+        name: 'puppet_create',
         arguments: { outputPath: mcpSource, name: 'Tint MCP' },
       })).ok).toBe(true);
       const edited = structuredResult(await mcp.callTool({
-        name: 'puppet.edit',
+        name: 'puppet_edit',
         arguments: { inputPath: mcpSource, outputPath: mcpOutput, operations },
       }));
       expect(edited.ok, JSON.stringify(edited.error)).toBe(true);

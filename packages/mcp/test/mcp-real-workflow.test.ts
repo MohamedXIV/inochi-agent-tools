@@ -45,9 +45,9 @@ describeReal('real MCP authoring workflow', () => {
     try {
       await client.connect(transport);
 
-      expect((await call(client, 'puppet.create', { outputPath: created, name: 'MCP Lifecycle Fixture' })).ok).toBe(true);
+      expect((await call(client, 'puppet_create', { outputPath: created, name: 'MCP Lifecycle Fixture' })).ok).toBe(true);
       expect((await stat(created)).size).toBeGreaterThan(0);
-      expect((await call(client, 'puppet.open', { inputPath: created })).ok).toBe(true);
+      expect((await call(client, 'puppet_open', { inputPath: created })).ok).toBe(true);
 
       const operations = [
         { type: 'texture.import', key: 'face', imagePath },
@@ -60,11 +60,11 @@ describeReal('real MCP authoring workflow', () => {
         { type: 'parameter.bind', parameterName: 'Move Y', targetPath: '/Root/Rig', property: 'transform.t.y', keypoints: [{ at: [-1, 0], value: -12 }, { at: [1, 0], value: 12 }] },
       ];
 
-      const edit = await call(client, 'puppet.edit', { inputPath: created, outputPath: authored, operations });
+      const edit = await call(client, 'puppet_edit', { inputPath: created, outputPath: authored, operations });
       expect(edit.ok, JSON.stringify(edit.error)).toBe(true);
       expect((await stat(authored)).size).toBeGreaterThan(0);
 
-      const inspect = await call(client, 'puppet.inspect', { inputPath: authored });
+      const inspect = await call(client, 'puppet_inspect', { inputPath: authored });
       expect(inspect.ok).toBe(true);
       expect(inspect.result).toMatchObject({
         metadata: { name: 'MCP Lifecycle Fixture' },
@@ -80,7 +80,7 @@ describeReal('real MCP authoring workflow', () => {
         expect.objectContaining({ name: 'Move Y', bindings: expect.arrayContaining([expect.objectContaining({ targetPath: '/Root/Rig', property: 'transform.t.y' })]) }),
       ]));
 
-      const evaluate = await call(client, 'parameter.evaluate', { inputPath: authored, values: { 'Move X': [1, 0], 'Move Y': [-1, 0] } });
+      const evaluate = await call(client, 'parameter_evaluate', { inputPath: authored, values: { 'Move X': [1, 0], 'Move Y': [-1, 0] } });
       expect(evaluate.ok).toBe(true);
       expect(evaluate.result).toMatchObject({
         targets: expect.arrayContaining([
@@ -93,11 +93,11 @@ describeReal('real MCP authoring workflow', () => {
         ]),
       });
 
-      expect((await call(client, 'puppet.validate', { inputPath: authored })).ok).toBe(true);
-      expect((await call(client, 'puppet.save', { inputPath: authored, outputPath: saved })).ok).toBe(true);
+      expect((await call(client, 'puppet_validate', { inputPath: authored })).ok).toBe(true);
+      expect((await call(client, 'puppet_save', { inputPath: authored, outputPath: saved })).ok).toBe(true);
       expect((await stat(saved)).size).toBeGreaterThan(0);
 
-      const reopened = await call(client, 'puppet.open', { inputPath: saved });
+      const reopened = await call(client, 'puppet_open', { inputPath: saved });
       expect(reopened.ok).toBe(true);
       expect(reopened.result).toMatchObject({
         metadata: { name: 'MCP Lifecycle Fixture' },

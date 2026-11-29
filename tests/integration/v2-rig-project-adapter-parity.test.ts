@@ -41,7 +41,7 @@ describe('v2 rig-project adapter parity', () => {
     expect(cliEnvelope.result).toEqual(core);
 
     const registry = createMcpToolRegistry(sdkClient);
-    const tool = registry.find((candidate) => candidate.name === 'rig.project.normalize');
+    const tool = registry.find((candidate) => candidate.name === 'rig_project_normalize');
     expect(tool).toBeDefined();
     await expect(tool!.call({ manifest })).resolves.toEqual({ ok: true, result: core });
   });

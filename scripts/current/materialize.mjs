@@ -17,6 +17,8 @@ function run(command, args) {
 mkdirSync(depsDir, { recursive: true });
 if (!existsSync(resolve(sourceDir, '.git'))) {
   run('git', ['clone', '--filter=blob:none', manifest.repository, sourceDir]);
+} else {
+  run('git', ['-C', sourceDir, 'remote', 'set-url', 'origin', manifest.repository]);
 }
 run('git', ['-C', sourceDir, 'fetch', 'origin', manifest.commit, '--depth=1']);
 run('git', ['-C', sourceDir, 'checkout', '--detach', manifest.commit]);

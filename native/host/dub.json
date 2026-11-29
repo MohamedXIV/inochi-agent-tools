@@ -7,11 +7,9 @@
   "dependencies": {
     "inochi-agent-tools-bridge": { "path": "../bridge" }
   },
-  "subConfigurations": {
-    "inochi-agent-tools-bridge": "library"
-  },
   "toolchainRequirements": {
     "ldc": ">=1.40.0"
   },
-  "dflags-ldc": ["-link-defaultlib-shared"]
+  "dflags-posix-ldc": ["-link-defaultlib-shared"],
+  "dflags-windows-ldc": ["--dllimport=none"]
 }

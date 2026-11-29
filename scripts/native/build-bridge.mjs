@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = process.cwd();
 const outDir = path.join(root, '.build', 'native');
 const libraryName = process.platform === 'win32'
-  ? 'iat_bridge.dll'
+  ? 'iat_bridge.lib'
   : process.platform === 'darwin'
     ? 'libiat_bridge.dylib'
     : 'libiat_bridge.so';
@@ -36,7 +36,7 @@ run('dub', [
   '--root=native/bridge',
   '--compiler=ldc2',
   '--build=debug',
-  '--config=library',
+  `--config=${process.platform === 'win32' ? 'library-windows' : 'library'}`,
 ]);
 
 if (!existsSync(libraryPath)) {

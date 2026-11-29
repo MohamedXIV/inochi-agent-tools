@@ -7,12 +7,22 @@
   "toolchainRequirements": {
     "ldc": ">=1.40.0"
   },
-  "dflags-ldc": ["-link-defaultlib-shared"],
+  "dflags-posix-ldc": ["-link-defaultlib-shared"],
+  "dflags-windows-ldc": ["--dllimport=none"],
   "configurations": [
     {
       "name": "library",
+      "platforms": ["posix"],
       "targetName": "iat_bridge",
       "targetType": "dynamicLibrary",
+      "targetPath": "../../.build/native",
+      "sourcePaths": ["source"]
+    },
+    {
+      "name": "library-windows",
+      "platforms": ["windows"],
+      "targetName": "iat_bridge",
+      "targetType": "staticLibrary",
       "targetPath": "../../.build/native",
       "sourcePaths": ["source"]
     },

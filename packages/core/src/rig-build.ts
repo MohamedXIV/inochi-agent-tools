@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -65,6 +65,7 @@ export interface BuildRigProjectRequest {
   qaProfile?: RigQaProfile;
   overwrite?: boolean;
   repair?: boolean;
+  outputFormat?: 'auto' | 'inp1' | 'inp2';
   currentFormatExecutable?: string;
 }
 
@@ -84,6 +85,7 @@ export interface BuildRigProjectResult {
   planFingerprint: string;
   qa: RigQaReport;
   repair?: RigRepairLoopResult;
+  outputFormat?: 'inp1' | 'inp2';
   currentFormat?: {
     magic: 'TRNSRTS2';
     sha256: string;
@@ -320,13 +322,26 @@ export async function buildRigProject(request: BuildRigProjectRequest): Promise<
     }
 
     let currentFormat: BuildRigProjectResult['currentFormat'];
+    let resolvedOutputFormat: 'inp1' | 'inp2' | undefined;
     if (qa.pass) {
-      currentFormat = await runBuildStage('current-format', () => convertToCurrentFormat(
-        stablePath,
-        artifacts.puppet,
-        currentRoundtripPath,
-        request.currentFormatExecutable,
-      ));
+      const requestedFormat = request.outputFormat ?? 'auto';
+      const currentFormatExe = request.currentFormatExecutable ?? defaultCurrentFormatExecutable();
+      const useCurrentFormat =
+        requestedFormat === 'inp2' ||
+        (requestedFormat === 'auto' && (await exists(currentFormatExe)));
+
+      if (useCurrentFormat) {
+        currentFormat = await runBuildStage('current-format', () => convertToCurrentFormat(
+          stablePath,
+          artifacts.puppet,
+          currentRoundtripPath,
+          currentFormatExe,
+        ));
+        resolvedOutputFormat = 'inp2';
+      } else {
+        await runBuildStage('author', () => copyFile(stablePath, artifacts.puppet));
+        resolvedOutputFormat = 'inp1';
+      }
     }
 
     const buildFingerprint = sha256(stableJson({
@@ -345,6 +360,7 @@ export async function buildRigProject(request: BuildRigProjectRequest): Promise<
         qaFingerprint: qa.fingerprint,
         buildFingerprint,
         artifacts,
+        ...(resolvedOutputFormat ? { outputFormat: resolvedOutputFormat } : {}),
         ...(currentFormat ? { currentFormat } : {}),
       };
       await writeFile(artifacts.provenance, JSON.stringify(provenance, null, 2) + '\n', 'utf8');
@@ -359,6 +375,7 @@ export async function buildRigProject(request: BuildRigProjectRequest): Promise<
       planFingerprint: plan.fingerprint,
       qa,
       ...(repair ? { repair } : {}),
+      ...(resolvedOutputFormat ? { outputFormat: resolvedOutputFormat } : {}),
       ...(currentFormat ? { currentFormat } : {}),
     };
   } finally {

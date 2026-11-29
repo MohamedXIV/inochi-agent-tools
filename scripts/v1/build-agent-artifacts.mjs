@@ -132,19 +132,19 @@ async function buildMcpArtifact() {
 
   try {
     await client.connect(transport);
-    await callMcp(client, 'puppet.create', { outputPath: paths.mcpSource, name: 'v1 Agent Acceptance' });
-    await callMcp(client, 'puppet.edit', {
+    await callMcp(client, 'puppet_create', { outputPath: paths.mcpSource, name: 'v1 Agent Acceptance' });
+    await callMcp(client, 'puppet_edit', {
       inputPath: paths.mcpSource,
       outputPath: paths.mcpIntermediate,
       operations,
     });
-    const evaluation = await callMcp(client, 'parameter.evaluate', {
+    const evaluation = await callMcp(client, 'parameter_evaluate', {
       inputPath: paths.mcpIntermediate,
       values: { 'Move X': [1, 0], 'Move Y': [-1, 0] },
     });
     assertEvaluation(evaluation, 'MCP');
-    await callMcp(client, 'puppet.validate', { inputPath: paths.mcpIntermediate });
-    await callMcp(client, 'puppet.save', { inputPath: paths.mcpIntermediate, outputPath: paths.mcpFinal });
+    await callMcp(client, 'puppet_validate', { inputPath: paths.mcpIntermediate });
+    await callMcp(client, 'puppet_save', { inputPath: paths.mcpIntermediate, outputPath: paths.mcpFinal });
     await assertArtifact(paths.mcpFinal, 'MCP');
   } finally {
     await client.close();
